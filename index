@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Khairudin &amp; Aina</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f6edd9;--paper:#fbf5e6;--mar:#5b1a22;--mar2:#3b0f15;--gold:#b98a3e;--gold2:#e2c27d;--ink:#3a1d1a;--mute:#8a6d5f;
+--tenun:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 10L5 1L10 10L15 1L20 10' fill='none' stroke='%23b98a3e' stroke-width='1.2'/%3E%3C/svg%3E");
+--lat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 2L30 16L16 30L2 16Z' fill='none' stroke='%23b98a3e' stroke-opacity='.22'/%3E%3Ccircle cx='16' cy='16' r='1.6' fill='%23b98a3e' fill-opacity='.3'/%3E%3C/svg%3E")}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream) var(--lat);color:var(--ink);font:15px/1.55 Jost,system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+.tenun{height:10px;background:var(--tenun) repeat-x center}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px 120px}
+header{text-align:center;padding:26px 0 14px;position:relative}
+.tools{position:absolute;right:0;top:18px;display:flex;gap:6px}
+.pill{border:1px solid var(--gold);background:var(--paper);color:var(--mar);border-radius:999px;padding:6px 12px;font:500 12px Jost,sans-serif;letter-spacing:.08em;cursor:pointer}
+.pill.on{background:var(--mar);color:var(--gold2)}
+.orn{color:var(--gold);letter-spacing:.5em;font-size:13px}
+.eyebrow{font:600 12px Jost,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin:10px 0 0}
+h1{font:400 clamp(44px,13vw,70px)/1 "Pinyon Script",cursive;color:var(--mar);margin:8px 0 4px}
+.date{font:italic 500 20px "Cormorant Garamond",serif;color:var(--mute)}
+.head{font:600 26px "Cormorant Garamond",serif;color:var(--mar);margin:22px 0 4px}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 18px}
+.btn{border:0;border-radius:4px;background:var(--mar);color:var(--gold2);padding:12px 20px;font:500 13px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 0 0 1px var(--gold2)}
+.btn.ghost{background:var(--paper);color:var(--mar);box-shadow:inset 0 0 0 1px var(--gold)}
+.btn:disabled{opacity:.5}
+.mas{columns:2;column-gap:10px}
+.card{break-inside:avoid;margin:0 0 10px;background:var(--paper);padding:6px 6px 8px;border:1px solid var(--gold2);border-radius:3px;cursor:pointer;box-shadow:0 2px 10px rgba(91,26,34,.1)}
+.card img{width:100%;display:block;background:#eadcc0;min-height:90px}
+.card span{display:block;font:600 11px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mar);padding:8px 2px 0}
+.empty{text-align:center;color:var(--mute);padding:40px 10px;font:italic 500 19px "Cormorant Garamond",serif}
+.msg{text-align:center;color:var(--mute);font-size:13px;min-height:18px}
+.fab{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--cream) 40%);z-index:10;text-align:center}
+.fab .btn{width:100%;max-width:420px;padding:16px;font-size:14px}
+.ov{position:fixed;inset:0;z-index:40;display:none}.ov.on{display:flex}
+.sheet{background:rgba(40,10,14,.6);align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--paper);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));border-top:3px double var(--gold)}
+.in h3{font:600 26px "Cormorant Garamond",serif;color:var(--mar);margin:0 0 12px;text-align:center}
+input[type=text],textarea{width:100%;border:1px solid var(--gold2);background:#fff;color:var(--ink);border-radius:4px;padding:11px 12px;font:inherit;margin-bottom:10px}
+textarea{min-height:68px;resize:vertical}
+.in .btn{width:100%}
+#pv{background:var(--cream) var(--lat);flex-direction:column}
+#pv .top{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 8px;font:600 22px "Cormorant Garamond",serif;color:var(--mar)}
+#pv .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 14px}
+#pv img{max-width:100%;max-height:100%;border:8px solid var(--paper);outline:1px solid var(--gold);box-shadow:0 6px 24px rgba(59,15,21,.25)}
+#pv .by{text-align:center;padding:10px 16px;font:italic 500 19px "Cormorant Garamond",serif;color:var(--mar);min-height:56px}
+#pv .by b{display:block;font:600 11px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+#pv .nav{display:flex;gap:8px;padding:6px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#pv .nav .btn{flex:1;padding:12px 6px;font-size:12px}
+#lv{background:radial-gradient(ellipse at 50% 30%,#4a141c,#1a0709 75%);color:var(--gold2);flex-direction:column;align-items:center;text-align:center;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px))}
+#lv .row{width:100%;display:flex;justify-content:space-between;align-items:center;font:500 12px Jost,sans-serif;letter-spacing:.24em}
+#lv .names{font:400 34px "Pinyon Script",cursive;color:var(--gold2);margin:0}
+#lv .live{border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font-size:11px}
+#lv .live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e8564a;margin-right:6px;animation:b 1.4s infinite}
+@keyframes b{50%{opacity:.25}}
+#lv .stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:10px 0}
+#lv img{max-width:100%;max-height:100%;border:2px solid var(--gold);padding:7px;background:#2a0d11;transition:opacity .6s;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#lv .cap{min-height:72px;font:italic 500 22px/1.25 "Cormorant Garamond",serif}
+#lv .cap b{display:block;font:600 11px Jost,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+#lv .pg{width:100%;height:2px;background:rgba(226,194,125,.25);margin:8px 0 12px}#lv .pg i{display:block;height:100%;width:0;background:var(--gold2)}
+#lv .ctl{display:flex;gap:10px;align-items:center;justify-content:center}
+.rb{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:none;color:var(--gold2);font-size:18px;cursor:pointer}
+#lv .btn{background:var(--gold2);color:var(--mar2);box-shadow:none;margin-left:6px;padding:12px 14px;font-size:11px}
+#qm{background:rgba(40,10,14,.7);align-items:center;justify-content:center}
+#qm .in{background:var(--paper);border:3px double var(--gold);padding:22px;text-align:center;width:min(92%,360px);border-radius:6px}
+#qrbox{background:#fff;padding:12px;display:inline-block;margin:6px 0 12px}
+</style>
+</head>
+<body>
+<div class="tenun"></div>
+<div class="wrap">
+<header>
+  <div class="tools"><button class="pill" id="lng">EN</button><button class="pill" id="qrb">QR</button></div>
+  <div class="orn">❖ ❖ ❖</div>
+  <p class="eyebrow" data-i="sub"></p>
+  <h1>Khairudin &amp; Aina</h1>
+  <div class="date" data-i="date"></div>
+  <div class="head" data-i="head"></div>
+  <div class="orn">· ◆ ·</div>
+</header>
+<div class="bar">
+  <button class="btn" id="replay" data-i="replay"></button>
+  <button class="btn ghost" id="zip" data-i="zip"></button>
+</div>
+<p class="msg" id="zipmsg"></p>
+<div class="mas" id="grid"></div>
+<div class="empty" id="empty" data-i="empty"></div>
+</div>
+<div class="fab"><button class="btn" id="share" data-i="share"></button></div>
+<div class="tenun" style="position:fixed;bottom:0;left:0;right:0;z-index:11;pointer-events:none"></div>
+
+<div class="ov sheet" id="sh"><div class="in">
+  <h3 data-i="share"></h3>
+  <input type="text" id="name" maxlength="40" data-p="name">
+  <textarea id="note" maxlength="200" data-p="wish"></textarea>
+  <button class="btn" id="pick" data-i="pick"></button>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+  <p class="msg" id="upmsg"></p>
+  <button class="btn ghost" id="shx" style="margin-top:6px" data-i="close"></button>
+</div></div>
+
+<div class="ov" id="pv">
+  <div class="top"><span data-i="head"></span><button class="pill" id="pvx">✕</button></div>
+  <div class="stage"><img id="pvimg" alt=""></div>
+  <div class="by"><b id="pvby"></b><span id="pvnote"></span></div>
+  <div class="nav">
+    <button class="btn ghost" id="pvp" data-i="prev"></button>
+    <button class="btn" id="pvd" data-i="dl"></button>
+    <button class="btn ghost" id="pvn" data-i="next"></button>
+  </div>
+</div>
+
+<div class="ov" id="lv">
+  <div class="row"><button class="rb" id="lvx" style="width:36px;height:36px;font-size:14px">✕</button><span>KHAIRUYDIN &amp; AINA</span><span class="live"><i></i><span data-i="live"></span></span></div>
+  <p class="names" style="margin-top:10px">Walimatul Urus</p>
+  <div class="stage"><img id="lvimg" alt=""></div>
+  <div class="cap"><b id="lvby"></b><span id="lvnote"></span></div>
+  <div class="pg"><i id="lvpg"></i></div>
+  <div class="ctl">
+    <button class="rb" id="lvp">‹</button><button class="rb" id="lvpl">❚❚</button><button class="rb" id="lvn">›</button>
+    <button class="btn" id="lvq" data-i="scan"></button>
+  </div>
+</div>
+
+<div class="ov" id="qm"><div class="in">
+  <h3 data-i="scan"></h3>
+  <div id="qrbox"><div id="qrimg"></div></div>
+  <input type="text" id="qrurl">
+  <button class="btn ghost" id="qrx" data-i="close"></button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const API="https://script.google.com/macros/s/AKfycbzh09WOwu_M49Q2_iaz4mQcfVtSKc7rTFN_Jn2zquoI3o81DSyAwxYfeO5bdwVsWMnk/exec";
+const POLL_MS=15000, SLIDE_MS=5000;
+
+const T={bm:{sub:"Walimatul Urus",date:"27 Disember 2026",head:"Kenangan Tetamu",share:"Kongsi kenangan",replay:"▶ Live Replay",zip:"Muat turun ZIP",
+empty:"Belum ada kenangan. Jadilah yang pertama berkongsi.",name:"Nama anda (pilihan)",wish:"Ucapan untuk pengantin (pilihan)",pick:"Pilih gambar",close:"Tutup",
+prev:"‹ Sebelum",next:"Seterusnya ›",dl:"Muat turun",scan:"Imbas untuk kongsi",live:"LANGSUNG",guest:"Seorang tetamu",by:"Dikongsi oleh",
+up:"Memuat naik",done:"Siap! Terima kasih 🤍 Gambar akan muncul sebentar lagi.",part:"berjaya. Cuba lagi untuk selebihnya.",zipf:"ZIP tidak dapat disediakan. Muat turun satu-satu.",zipp:"Menyediakan ZIP"},
+en:{sub:"Walimatul Urus",date:"27 December 2026",head:"Guest Memories",share:"Share a memory",replay:"▶ Live Replay",zip:"Download ZIP",
+empty:"No memories yet. Be the first to share.",name:"Your name (optional)",wish:"A wish for the couple (optional)",pick:"Choose photos",close:"Close",
+prev:"‹ Previous",next:"Next ›",dl:"Download",scan:"Scan to share",live:"LIVE",guest:"A guest",by:"Shared by",
+up:"Uploading",done:"Done! Thank you 🤍 Your photos will appear shortly.",part:"succeeded. Please retry the rest.",zipf:"Could not prepare the ZIP. Download one by one.",zipp:"Preparing ZIP"}};
+
+const $=s=>document.querySelector(s);
+const store={get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=store.get("kd_lang")==="en"?"en":"bm",list=[],cur=0,lt=null,lplay=true;
+const t=k=>T[lang][k];
+function apply(){
+  document.documentElement.lang=lang==="en"?"en":"ms";
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=t(e.dataset.p));
+  $("#lng").textContent=lang==="en"?"BM":"EN";render();
+}
+$("#lng").onclick=()=>{lang=lang==="en"?"bm":"en";store.set("kd_lang",lang);apply()};
+$("#name").value=store.get("kd_name");
+
+const big=p=>`https://lh3.googleusercontent.com/d/${p.id}=w1600`, thumb=p=>`https://lh3.googleusercontent.com/d/${p.id}=w500`;
+const who=p=>p.name||t("guest");
+
+async function load(){
+  try{const r=await (await fetch(API)).json();if(Array.isArray(r)){list=r.sort((a,b)=>a.ts-b.ts);render()}}catch(e){}
+}
+function render(){
+  const g=$("#grid");g.textContent="";
+  [...list].reverse().forEach(p=>{
+    const c=document.createElement("div"),im=document.createElement("img"),s=document.createElement("span");
+    c.className="card";im.src=thumb(p);im.loading="lazy";im.alt=who(p);s.textContent=who(p);
+    c.append(im,s);c.onclick=()=>openPV(list.indexOf(p));g.appendChild(c);
+  });
+  $("#empty").style.display=list.length?"none":"block";
+  $("#replay").disabled=$("#zip").disabled=!list.length;
+}
+
+/* ---- kongsi ---- */
+const show=(id,v)=>$(id).classList.toggle("on",v);
+$("#share").onclick=()=>show("#sh",true);$("#shx").onclick=()=>show("#sh",false);
+$("#pick").onclick=()=>$("#file").click();
+async function shrink(f){
+  if(!f.type.startsWith("image/")||f.type==="image/gif")return f;
+  try{const b=await createImageBitmap(f,{imageOrientation:"from-image"}),s=Math.min(1,1800/Math.max(b.width,b.height)),c=document.createElement("canvas");
+    c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext("2d").drawImage(b,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(r,"image/jpeg",.85))||f}catch(e){return f}
+}
+const b64=bl=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(",")[1]);x.readAsDataURL(bl)});
+$("#file").onchange=async e=>{
+  const fs=[...e.target.files];if(!fs.length)return;
+  const name=$("#name").value.trim(),note=$("#note").value.trim();store.set("kd_name",name);
+  $("#pick").disabled=true;let ok=0;
+  for(let i=0;i<fs.length;i++){
+    $("#upmsg").textContent=`${t("up")} ${i+1} / ${fs.length}…`;
+    try{const bl=await shrink(fs[i]);
+      await fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({data:await b64(bl),type:bl.type||"image/jpeg",name,note:i===0?note:""})});ok++}catch(x){}
+  }
+  e.target.value="";$("#pick").disabled=false;
+  $("#upmsg").textContent=ok===fs.length?t("done"):`${ok}/${fs.length} ${t("part")}`;
+  if(ok){$("#note").value="";setTimeout(load,2500);setTimeout(load,8000)}
+};
+
+/* ---- pratonton ---- */
+function setPV(i){
+  if(!list.length)return show("#pv",false);
+  cur=(i+list.length)%list.length;const p=list[cur];
+  $("#pvimg").src=big(p);$("#pvby").textContent=t("by")+" "+who(p);$("#pvnote").textContent=p.note||"";
+}
+function openPV(i){show("#pv",true);setPV(i)}
+$("#pvx").onclick=()=>show("#pv",false);$("#pvp").onclick=()=>setPV(cur-1);$("#pvn").onclick=()=>setPV(cur+1);
+
+/* ---- live replay ---- */
+function setLV(i){
+  if(!list.length)return;
+  cur=(i+list.length)%list.length;const p=list[cur],im=$("#lvimg");
+  im.style.opacity=0;
+  setTimeout(()=>{im.src=big(p);im.onload=()=>im.style.opacity=1;$("#lvby").textContent=who(p);$("#lvnote").textContent=p.note?"“"+p.note+"”":""},250);
+  const pg=$("#lvpg");pg.style.transition="none";pg.style.width="0";
+  if(lplay)requestAnimationFrame(()=>requestAnimationFrame(()=>{pg.style.transition=`width ${SLIDE_MS}ms linear`;pg.style.width="100%"}));
+}
+function tickLV(){clearInterval(lt);if(lplay)lt=setInterval(()=>setLV(cur+1),SLIDE_MS)}
+function playLV(v){lplay=v;$("#lvpl").textContent=v?"❚❚":"▶";tickLV();setLV(cur)}
+$("#replay").onclick=()=>{show("#lv",true);cur=0;playLV(true)};
+$("#lvx").onclick=()=>{show("#lv",false);clearInterval(lt)};
+$("#lvpl").onclick=()=>playLV(!lplay);
+$("#lvp").onclick=()=>{setLV(cur-1);tickLV()};$("#lvn").onclick=()=>{setLV(cur+1);tickLV()};
+$("#lvq").onclick=()=>show("#qm",true);
+
+/* ---- QR ---- */
+function makeQR(){const u=$("#qrurl").value.trim();if(!u||typeof QRCode==="undefined")return;const b=$("#qrimg");b.textContent="";new QRCode(b,{text:u,width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}
+$("#qrurl").value=location.href;$("#qrurl").onchange=makeQR;
+$("#qrb").onclick=()=>{show("#qm",true);makeQR()};$("#qrx").onclick=()=>show("#qm",false);
+
+/* ---- muat turun ---- */
+function save(bl,fn){const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+const ext=x=>({"image/png":"png","image/webp":"webp","image/gif":"gif"}[x]||"jpg");
+$("#pvd").onclick=async()=>{const p=list[cur];if(!p)return;
+  try{const b=await (await fetch(big(p))).blob();save(b,`kenangan-${cur+1}.${ext(b.type)}`)}catch(e){window.open(`https://drive.google.com/uc?export=download&id=${p.id}`,"_blank")}};
+$("#zip").onclick=async()=>{
+  if(!list.length||typeof JSZip==="undefined")return;const m=$("#zipmsg");$("#zip").disabled=true;
+  try{const z=new JSZip();
+    for(let i=0;i<list.length;i++){m.textContent=`${t("zipp")}… ${i+1} / ${list.length}`;const b=await (await fetch(big(list[i]))).blob();z.file(`kenangan-${String(i+1).padStart(3,"0")}.${ext(b.type)}`,b)}
+    save(await z.generateAsync({type:"blob",compression:"STORE"}),"galeri-khairuydin-aina.zip");m.textContent="";
+  }catch(e){m.textContent=t("zipf")}
+  $("#zip").disabled=!list.length;
+};
+
+apply();load();setInterval(load,POLL_MS);
+</script>
+</body>
+</html>
