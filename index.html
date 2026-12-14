@@ -66,7 +66,7 @@ textarea{min-height:68px;resize:vertical}
 #qm{background:rgba(40,10,14,.7);align-items:center;justify-content:center}
 #qm .in{background:var(--paper);border:3px double var(--gold);padding:22px;text-align:center;width:min(92%,360px);border-radius:6px}
 #qrbox{background:#fff;padding:12px;display:inline-block;margin:6px 0 12px}
-</style>
+.card.vid{position:relative}.card.vid::after{content:"▶";position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(59,15,21,.75);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:16px;padding-left:3px}#pvfr{display:none;width:100%;height:100%;border:0;background:#000}</style>
 </head>
 <body>
 <div class="tenun"></div>
@@ -96,14 +96,14 @@ textarea{min-height:68px;resize:vertical}
   <input type="text" id="name" maxlength="40" data-p="name">
   <textarea id="note" maxlength="200" data-p="wish"></textarea>
   <button class="btn" id="pick" data-i="pick"></button>
-  <input type="file" id="file" accept="image/*" multiple hidden>
+  <input type="file" id="file" accept="image/*,video/*" multiple hidden>
   <p class="msg" id="upmsg"></p>
   <button class="btn ghost" id="shx" style="margin-top:6px" data-i="close"></button>
 </div></div>
 
 <div class="ov" id="pv">
   <div class="top"><span data-i="head"></span><button class="pill" id="pvx">✕</button></div>
-  <div class="stage"><img id="pvimg" alt=""></div>
+  <div class="stage"><img id="pvimg" alt=""><iframe id="pvfr" allow="autoplay" allowfullscreen></iframe></div>
   <div class="by"><b id="pvby"></b><span id="pvnote"></span></div>
   <div class="nav">
     <button class="btn ghost" id="pvp" data-i="prev"></button>
@@ -140,11 +140,11 @@ const POLL_MS=15000, SLIDE_MS=5000;
 const T={bm:{sub:"Persona Kasih",date:"27 Disember 2026",head:"Kenangan Tetamu",share:"Kongsi kenangan",replay:"▶ Live Replay",zip:"Muat turun ZIP",
 empty:"Belum ada kenangan. Jadilah yang pertama berkongsi.",name:"Nama anda (pilihan)",wish:"Ucapan untuk pengantin (pilihan)",pick:"Pilih gambar",close:"Tutup",
 prev:"‹ Sebelum",next:"Seterusnya ›",dl:"Muat turun",scan:"Imbas untuk kongsi",live:"LANGSUNG",guest:"Seorang tetamu",by:"Dikongsi oleh",
-up:"Memuat naik",done:"Siap! Terima kasih 🤍 Gambar akan muncul sebentar lagi.",part:"berjaya. Cuba lagi untuk selebihnya.",zipf:"ZIP tidak dapat disediakan. Muat turun satu-satu.",zipp:"Menyediakan ZIP"},
+up:"Memuat naik",done:"Siap! Terima kasih 🤍 Gambar akan muncul sebentar lagi.",part:"berjaya. Cuba lagi untuk selebihnya.",zipf:"ZIP tidak dapat disediakan. Muat turun satu-satu.",zipp:"Menyediakan ZIP",vbig:"Video terlalu besar"},
 en:{sub:"Persona Kasih",date:"27 December 2026",head:"Guest Memories",share:"Share a memory",replay:"▶ Live Replay",zip:"Download ZIP",
 empty:"No memories yet. Be the first to share.",name:"Your name (optional)",wish:"A wish for the couple (optional)",pick:"Choose photos",close:"Close",
 prev:"‹ Previous",next:"Next ›",dl:"Download",scan:"Scan to share",live:"LIVE",guest:"A guest",by:"Shared by",
-up:"Uploading",done:"Done! Thank you 🤍 Your photos will appear shortly.",part:"succeeded. Please retry the rest.",zipf:"Could not prepare the ZIP. Download one by one.",zipp:"Preparing ZIP"}};
+up:"Uploading",done:"Done! Thank you 🤍 Your photos will appear shortly.",part:"succeeded. Please retry the rest.",zipf:"Could not prepare the ZIP. Download one by one.",zipp:"Preparing ZIP",vbig:"Video too large"}};
 
 const $=s=>document.querySelector(s);
 const store={get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -159,7 +159,7 @@ function apply(){
 $("#lng").onclick=()=>{lang=lang==="en"?"bm":"en";store.set("kd_lang",lang);apply()};
 $("#name").value=store.get("kd_name");
 
-const big=p=>`https://lh3.googleusercontent.com/d/${p.id}=w1600`, thumb=p=>`https://lh3.googleusercontent.com/d/${p.id}=w500`;
+const isV=p=>(p.type||"").startsWith("video/"),big=p=>`https://lh3.googleusercontent.com/d/${p.id}=w1600`, thumb=p=>isV(p)?`https://drive.google.com/thumbnail?id=${p.id}&sz=w500`:`https://lh3.googleusercontent.com/d/${p.id}=w500`;
 const who=p=>p.name||t("guest");
 
 async function load(){
@@ -169,7 +169,7 @@ function render(){
   const g=$("#grid");g.textContent="";
   [...list].reverse().forEach(p=>{
     const c=document.createElement("div"),im=document.createElement("img"),s=document.createElement("span");
-    c.className="card";im.src=thumb(p);im.loading="lazy";im.alt=who(p);s.textContent=who(p);
+    c.className="card"+(isV(p)?" vid":"");im.src=thumb(p);im.loading="lazy";im.alt=who(p);s.textContent=who(p);
     c.append(im,s);c.onclick=()=>openPV(list.indexOf(p));g.appendChild(c);
   });
   $("#empty").style.display=list.length?"none":"block";
@@ -180,51 +180,77 @@ function render(){
 const show=(id,v)=>$(id).classList.toggle("on",v);
 $("#share").onclick=()=>show("#sh",true);$("#shx").onclick=()=>show("#sh",false);
 $("#pick").onclick=()=>$("#file").click();
+const CLASSIC=true;
+function classic(c,x){
+  const w=c.width,h=c.height,d=x.getImageData(0,0,w,h),a=d.data;
+  for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2];
+    a[i]=((r*.65+(.393*r+.769*g+.189*b)*.35)-128)*.975+142;
+    a[i+1]=((g*.65+(.349*r+.686*g+.168*b)*.35)-128)*.975+138;
+    a[i+2]=((b*.65+(.272*r+.534*g+.131*b)*.35)-128)*.975+128}
+  x.putImageData(d,0,0);
+  const v=x.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.hypot(w,h)/2);
+  v.addColorStop(0,"rgba(60,20,10,0)");v.addColorStop(1,"rgba(60,20,10,.38)");x.fillStyle=v;x.fillRect(0,0,w,h)}
 async function shrink(f){
   if(!f.type.startsWith("image/")||f.type==="image/gif")return f;
   try{const b=await createImageBitmap(f,{imageOrientation:"from-image"}),s=Math.min(1,1800/Math.max(b.width,b.height)),c=document.createElement("canvas");
-    c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext("2d").drawImage(b,0,0,c.width,c.height);
-    return await new Promise(r=>c.toBlob(r,"image/jpeg",.85))||f}catch(e){return f}
+    c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);const x=c.getContext("2d");x.drawImage(b,0,0,c.width,c.height);
+    if(CLASSIC)classic(c,x);
+    return await new Promise(r=>c.toBlob(r,"image/jpeg",.88))||f}catch(e){return f}
 }
 const b64=bl=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(",")[1]);x.readAsDataURL(bl)});
+const MAXV=100;
+async function post(o,n=3){for(let k=0;k<n;k++){try{const j=await (await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)})).json();if(j&&j.ok)return j}catch(e){}await new Promise(r=>setTimeout(r,1200*(k+1)))}return null}
+async function upVideo(f,who,note,cb){
+  const st=await post({action:"start",name:f.name,type:f.type||"video/mp4",size:f.size,who,note});if(!st)return false;
+  const CH=1572864;
+  for(let s=0;s<f.size;s+=CH){const bl=f.slice(s,Math.min(s+CH,f.size));
+    if(!await post({action:"chunk",uploadId:st.uploadId,start:s,total:f.size,data:await b64(bl)},4))return false;
+    cb(Math.round(Math.min(f.size,s+CH)/f.size*100))}
+  return true}
 $("#file").onchange=async e=>{
   const fs=[...e.target.files];if(!fs.length)return;
-  const name=$("#name").value.trim(),note=$("#note").value.trim();store.set("kd_name",name);
-  $("#pick").disabled=true;let ok=0;
-  for(let i=0;i<fs.length;i++){
-    $("#upmsg").textContent=`${t("up")} ${i+1} / ${fs.length}…`;
-    try{const bl=await shrink(fs[i]);
-      await fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({data:await b64(bl),type:bl.type||"image/jpeg",name,note:i===0?note:""})});ok++}catch(x){}
+  const who=$("#name").value.trim(),note=$("#note").value.trim();store.set("kd_name",who);
+  $("#pick").disabled=true;let ok=0,skip=0;
+  for(let i=0;i<fs.length;i++){const f=fs[i],lbl=`${t("up")} ${i+1} / ${fs.length}…`;$("#upmsg").textContent=lbl;
+    try{
+      if(f.type.startsWith("video/")){if(f.size>MAXV*1048576){skip++;continue}
+        if(await upVideo(f,who,note,p=>$("#upmsg").textContent=lbl+" "+p+"%"))ok++}
+      else{const bl=await shrink(f);if(await post({action:"image",type:bl.type||"image/jpeg",who,note:i===0?note:"",data:await b64(bl)}))ok++}
+    }catch(x){}
   }
   e.target.value="";$("#pick").disabled=false;
-  $("#upmsg").textContent=ok===fs.length?t("done"):`${ok}/${fs.length} ${t("part")}`;
+  $("#upmsg").textContent=(ok===fs.length?t("done"):`${ok}/${fs.length} ${t("part")}`)+(skip?` (${skip}: ${t("vbig")} > ${MAXV} MB)`:"");
   if(ok){$("#note").value="";setTimeout(load,2500);setTimeout(load,8000)}
 };
 
 /* ---- pratonton ---- */
 function setPV(i){
   if(!list.length)return show("#pv",false);
-  cur=(i+list.length)%list.length;const p=list[cur];
-  $("#pvimg").src=big(p);$("#pvby").textContent=t("by")+" "+who(p);$("#pvnote").textContent=p.note||"";
+  cur=(i+list.length)%list.length;const p=list[cur],v=isV(p);
+  $("#pvimg").style.display=v?"none":"";$("#pvfr").style.display=v?"block":"none";
+  $("#pvfr").src=v?`https://drive.google.com/file/d/${p.id}/preview`:"about:blank";
+  if(!v)$("#pvimg").src=big(p);
+  $("#pvby").textContent=t("by")+" "+who(p);$("#pvnote").textContent=p.note||"";
 }
 function openPV(i){show("#pv",true);setPV(i)}
-$("#pvx").onclick=()=>show("#pv",false);$("#pvp").onclick=()=>setPV(cur-1);$("#pvn").onclick=()=>setPV(cur+1);
+$("#pvx").onclick=()=>{show("#pv",false);$("#pvfr").src="about:blank"};$("#pvp").onclick=()=>setPV(cur-1);$("#pvn").onclick=()=>setPV(cur+1);
 
 /* ---- live replay ---- */
+let lc=0;const LI=()=>list.filter(p=>!isV(p));
 function setLV(i){
-  if(!list.length)return;
-  cur=(i+list.length)%list.length;const p=list[cur],im=$("#lvimg");
+  const L=LI();if(!L.length)return;
+  lc=(i+L.length)%L.length;const p=L[lc],im=$("#lvimg");
   im.style.opacity=0;
   setTimeout(()=>{im.src=big(p);im.onload=()=>im.style.opacity=1;$("#lvby").textContent=who(p);$("#lvnote").textContent=p.note?"“"+p.note+"”":""},250);
   const pg=$("#lvpg");pg.style.transition="none";pg.style.width="0";
   if(lplay)requestAnimationFrame(()=>requestAnimationFrame(()=>{pg.style.transition=`width ${SLIDE_MS}ms linear`;pg.style.width="100%"}));
 }
-function tickLV(){clearInterval(lt);if(lplay)lt=setInterval(()=>setLV(cur+1),SLIDE_MS)}
-function playLV(v){lplay=v;$("#lvpl").textContent=v?"❚❚":"▶";tickLV();setLV(cur)}
-$("#replay").onclick=()=>{show("#lv",true);cur=0;playLV(true)};
+function tickLV(){clearInterval(lt);if(lplay)lt=setInterval(()=>setLV(lc+1),SLIDE_MS)}
+function playLV(v){lplay=v;$("#lvpl").textContent=v?"❚❚":"▶";tickLV();setLV(lc)}
+$("#replay").onclick=()=>{show("#lv",true);lc=0;playLV(true)};
 $("#lvx").onclick=()=>{show("#lv",false);clearInterval(lt)};
 $("#lvpl").onclick=()=>playLV(!lplay);
-$("#lvp").onclick=()=>{setLV(cur-1);tickLV()};$("#lvn").onclick=()=>{setLV(cur+1);tickLV()};
+$("#lvp").onclick=()=>{setLV(lc-1);tickLV()};$("#lvn").onclick=()=>{setLV(lc+1);tickLV()};
 $("#lvq").onclick=()=>show("#qm",true);
 
 /* ---- QR ---- */
@@ -236,12 +262,13 @@ $("#qrb").onclick=()=>{show("#qm",true);makeQR()};$("#qrx").onclick=()=>show("#q
 function save(bl,fn){const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 const ext=x=>({"image/png":"png","image/webp":"webp","image/gif":"gif"}[x]||"jpg");
 $("#pvd").onclick=async()=>{const p=list[cur];if(!p)return;
+  if(isV(p))return window.open(`https://drive.google.com/uc?export=download&id=${p.id}`,"_blank");
   try{const b=await (await fetch(big(p))).blob();save(b,`kenangan-${cur+1}.${ext(b.type)}`)}catch(e){window.open(`https://drive.google.com/uc?export=download&id=${p.id}`,"_blank")}};
 $("#zip").onclick=async()=>{
-  if(!list.length||typeof JSZip==="undefined")return;const m=$("#zipmsg");$("#zip").disabled=true;
+  const L=list.filter(p=>!isV(p));if(!L.length||typeof JSZip==="undefined")return;const m=$("#zipmsg");$("#zip").disabled=true;
   try{const z=new JSZip();
-    for(let i=0;i<list.length;i++){m.textContent=`${t("zipp")}… ${i+1} / ${list.length}`;const b=await (await fetch(big(list[i]))).blob();z.file(`kenangan-${String(i+1).padStart(3,"0")}.${ext(b.type)}`,b)}
-    save(await z.generateAsync({type:"blob",compression:"STORE"}),"galeri-khairuydin-aina.zip");m.textContent="";
+    for(let i=0;i<L.length;i++){m.textContent=`${t("zipp")}… ${i+1} / ${L.length}`;const b=await (await fetch(big(L[i]))).blob();z.file(`kenangan-${String(i+1).padStart(3,"0")}.${ext(b.type)}`,b)}
+    save(await z.generateAsync({type:"blob",compression:"STORE"}),"galeri-khairudin-fathihin.zip");m.textContent="";
   }catch(e){m.textContent=t("zipf")}
   $("#zip").disabled=!list.length;
 };
