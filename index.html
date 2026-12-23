@@ -75,7 +75,7 @@ textarea{min-height:68px;resize:vertical}
 #cmvid{width:100%;max-width:420px;max-height:100%;aspect-ratio:702/943;object-fit:cover;border-radius:6px;background:#000}
 #cmshot{max-width:100%;max-height:100%;box-shadow:0 8px 30px #000;animation:dev 2.2s ease-out}
 @keyframes dev{from{filter:brightness(2.2) contrast(.3) saturate(.2)}}
-#cm .film{filter:saturate(.88) contrast(1.08) sepia(.1) brightness(1.03)}
+#cm .film{filter:sepia(.28) saturate(.85) contrast(.92) brightness(1.04)}
 #cmsnap{width:74px;height:74px;border-radius:50%;background:#eee;border:5px solid #777;cursor:pointer}
 #cmsnap:disabled{opacity:.4}
 #cm [hidden]{display:none}
@@ -316,12 +316,20 @@ function view(done){
 function develop(c,x){
   const w=c.width,h=c.height,d=x.getImageData(0,0,w,h),a=d.data;
   for(let i=0;i<a.length;i+=4){
-    const l=.299*a[i]+.587*a[i+1]+.114*a[i+2],n=(Math.random()-.5)*18;
-    for(let k=0;k<3;k++){const v=l+(a[i+k]-l)*.88;a[i+k]=(v-128)*1.08+128+n+[8,4,0][k]}
+    const r=a[i],g=a[i+1],bl=a[i+2],l=.299*r+.587*g+.114*bl,n=(Math.random()-.5)*30,k=l/255;
+    /* warna pudar, hitam terangkat, bayang kehijauan, cahaya kekuningan */
+    a[i]  =(l+(r-l)*.72)*.84+30+k*14+n;
+    a[i+1]=(l+(g-l)*.72)*.83+29+k*6+n;
+    a[i+2]=(l+(bl-l)*.72)*.74+32-k*10+n;
   }
   x.putImageData(d,0,0);
-  const g=x.createRadialGradient(w/2,h/2,w*.4,w/2,h/2,Math.hypot(w,h)/2);
-  g.addColorStop(0,"rgba(20,10,5,0)");g.addColorStop(1,"rgba(20,10,5,.42)");x.fillStyle=g;x.fillRect(0,0,w,h);
+  let v=x.createRadialGradient(w/2,h/2,w*.32,w/2,h/2,Math.hypot(w,h)/2);
+  v.addColorStop(0,"rgba(45,22,8,0)");v.addColorStop(1,"rgba(45,22,8,.58)");x.fillStyle=v;x.fillRect(0,0,w,h);
+  /* cahaya bocor di penjuru */
+  x.globalCompositeOperation="screen";
+  v=x.createRadialGradient(w,h*.12,0,w,h*.12,w*.75);
+  v.addColorStop(0,"rgba(255,120,40,.3)");v.addColorStop(1,"rgba(255,120,40,0)");x.fillStyle=v;x.fillRect(0,0,w,h);
+  x.globalCompositeOperation="source-over";
 }
 function capture(src,sw,sh,mirror){
   const pw=1053,ph=1415,p=document.createElement("canvas");p.width=pw;p.height=ph;
@@ -332,7 +340,7 @@ function capture(src,sw,sh,mirror){
   if(film){
     develop(p,x);
     out=document.createElement("canvas");out.width=1209;out.height=1920;
-    const o=out.getContext("2d");o.fillStyle="#eef0f0";o.fillRect(0,0,1209,1920);
+    const o=out.getContext("2d");o.fillStyle="#f1ecdf";o.fillRect(0,0,1209,1920);
     o.drawImage(p,79,158);
     o.strokeStyle="rgba(0,0,0,.35)";o.lineWidth=3;o.strokeRect(79,158,pw,ph);
   }
