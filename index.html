@@ -66,7 +66,20 @@ textarea{min-height:68px;resize:vertical}
 #qm{background:rgba(40,10,14,.7);align-items:center;justify-content:center}
 #qm .in{background:var(--paper);border:3px double var(--gold);padding:22px;text-align:center;width:min(92%,360px);border-radius:6px}
 #qrbox{background:#fff;padding:12px;display:inline-block;margin:6px 0 12px}
-.card.vid{position:relative}.card.vid::after{content:"▶";position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(59,15,21,.75);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:16px;padding-left:3px}#pvfr{display:none;width:100%;height:100%;border:0;background:#000}</style>
+.card.vid{position:relative}.card.vid::after{content:"▶";position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(59,15,21,.75);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:16px;padding-left:3px}#pvfr{display:none;width:100%;height:100%;border:0;background:#000}.fab{display:flex;gap:8px;justify-content:center}.fab .btn{flex:1;max-width:210px;padding:16px 8px;font-size:12px}
+#cm{background:#1c1c1c;color:#fff;flex-direction:column;align-items:center;gap:14px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px))}
+#cm .bar{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cb{min-width:44px;height:44px;padding:0 14px;border-radius:22px;border:0;background:#333;color:#fff;font:500 13px Jost,sans-serif;cursor:pointer}
+.cb.sel{background:#fff;color:#1c1c1c}
+#cmstage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#cmvid{width:100%;max-width:420px;max-height:100%;aspect-ratio:702/943;object-fit:cover;border-radius:6px;background:#000}
+#cmshot{max-width:100%;max-height:100%;box-shadow:0 8px 30px #000;animation:dev 2.2s ease-out}
+@keyframes dev{from{filter:brightness(2.2) contrast(.3) saturate(.2)}}
+#cm .film{filter:saturate(.88) contrast(1.08) sepia(.1) brightness(1.03)}
+#cmsnap{width:74px;height:74px;border-radius:50%;background:#eee;border:5px solid #777;cursor:pointer}
+#cmsnap:disabled{opacity:.4}
+#cm [hidden]{display:none}
+</style>
 </head>
 <body>
 <div class="tenun"></div>
@@ -88,7 +101,7 @@ textarea{min-height:68px;resize:vertical}
 <div class="mas" id="grid"></div>
 <div class="empty" id="empty" data-i="empty"></div>
 </div>
-<div class="fab"><button class="btn" id="share" data-i="share"></button></div>
+<div class="fab"><button class="btn ghost" id="camb" data-i="cam" style="background:var(--paper)"></button><button class="btn" id="share" data-i="share"></button></div>
 <div class="tenun" style="position:fixed;bottom:0;left:0;right:0;z-index:11;pointer-events:none"></div>
 
 <div class="ov sheet" id="sh"><div class="in">
@@ -100,6 +113,15 @@ textarea{min-height:68px;resize:vertical}
   <p class="msg" id="upmsg"></p>
   <button class="btn ghost" id="shx" style="margin-top:6px" data-i="close"></button>
 </div></div>
+
+<div class="ov" id="cm">
+  <div class="bar"><button class="cb" id="cmx">✕</button><div><button class="cb sel" id="cmf1">Polaroid</button> <button class="cb" id="cmf0" data-i="orig"></button></div><button class="cb" id="cmflip">⟲</button></div>
+  <div id="cmstage"><video id="cmvid" class="film" playsinline muted autoplay></video><img id="cmshot" alt="" hidden></div>
+  <p class="msg" id="cmmsg"></p>
+  <div class="bar" id="cmlive" style="justify-content:center"><button id="cmsnap" aria-label="Snap"></button></div>
+  <div class="bar" id="cmdone" hidden><button class="cb" id="cmre" data-i="retake"></button><button class="cb" id="cmsave" data-i="keep"></button><button class="cb sel" id="cmup" data-i="send"></button></div>
+  <input type="file" id="cmfile" accept="image/*" capture="environment" hidden>
+</div>
 
 <div class="ov" id="pv">
   <div class="top"><span data-i="head"></span><button class="pill" id="pvx">✕</button></div>
@@ -140,11 +162,11 @@ const POLL_MS=15000, SLIDE_MS=5000;
 const T={bm:{sub:"Pesona Kasih",date:"27 Disember 2026",head:"Kenangan Kita",share:"Kongsi kenangan",replay:"▶ Live Replay",zip:"Muat turun ZIP",
 empty:"Belum ada kenangan. Jadilah yang pertama berkongsi.",name:"Nama anda (pilihan)",wish:"Ucapan untuk pengantin (pilihan)",pick:"Pilih gambar",close:"Tutup",
 prev:"‹ Sebelum",next:"Seterusnya ›",dl:"Muat turun",scan:"Imbas untuk kongsi",live:"LANGSUNG",guest:"Seorang tetamu",by:"Dikongsi oleh",
-up:"Memuat naik",done:"Siap! Terima kasih 🤍 Gambar akan muncul sebentar lagi.",part:"berjaya. Cuba lagi untuk selebihnya.",zipf:"ZIP tidak dapat disediakan. Muat turun satu-satu.",zipp:"Menyediakan ZIP",vbig:"Video terlalu besar"},
+up:"Memuat naik",done:"Siap! Terima kasih 🤍 Gambar akan muncul sebentar lagi.",part:"berjaya. Cuba lagi untuk selebihnya.",zipf:"ZIP tidak dapat disediakan. Muat turun satu-satu.",zipp:"Menyediakan ZIP",vbig:"Video terlalu besar",cam:"📷 Ambil gambar",orig:"Asal",retake:"Ambil semula",keep:"Simpan",send:"Kongsi",nocam:"Kamera tak dapat dibuka di sini. Tekan butang bulat untuk guna kamera telefon.",fail:"Tak berjaya. Cuba tekan Kongsi sekali lagi."},
 en:{sub:"Pesona Kasih",date:"27 December 2026",head:"Our Memories",share:"Share a memory",replay:"▶ Live Replay",zip:"Download ZIP",
 empty:"No memories yet. Be the first to share.",name:"Your name (optional)",wish:"A wish for the couple (optional)",pick:"Choose photos",close:"Close",
 prev:"‹ Previous",next:"Next ›",dl:"Download",scan:"Scan to share",live:"LIVE",guest:"A guest",by:"Shared by",
-up:"Uploading",done:"Done! Thank you 🤍 Your photos will appear shortly.",part:"succeeded. Please retry the rest.",zipf:"Could not prepare the ZIP. Download one by one.",zipp:"Preparing ZIP",vbig:"Video too large"}};
+up:"Uploading",done:"Done! Thank you 🤍 Your photos will appear shortly.",part:"succeeded. Please retry the rest.",zipf:"Could not prepare the ZIP. Download one by one.",zipp:"Preparing ZIP",vbig:"Video too large",cam:"📷 Take photo",orig:"Original",retake:"Retake",keep:"Save",send:"Share",nocam:"The camera can’t open here. Tap the round button to use your phone camera.",fail:"That didn’t work. Tap Share again."}};
 
 const $=s=>document.querySelector(s);
 const store={get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -271,6 +293,76 @@ $("#zip").onclick=async()=>{
     save(await z.generateAsync({type:"blob",compression:"STORE"}),"galeri-khairudin-fathihin.zip");m.textContent="";
   }catch(e){m.textContent=t("zipf")}
   $("#zip").disabled=!list.length;
+};
+
+/* ---- kamera ---- */
+let stream=null,facing="environment",film=true,shot=null,camOk=false,camRun=0;
+const vid=$("#cmvid");
+function stopCam(){camRun++;if(stream)stream.getTracks().forEach(x=>x.stop());stream=null}
+async function startCam(){
+  stopCam();const run=camRun;camOk=false;$("#cmsnap").disabled=true;$("#cmmsg").textContent="";
+  try{
+    const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}},audio:false});
+    if(run!==camRun){m.getTracks().forEach(x=>x.stop());return}
+    stream=m;vid.srcObject=m;vid.style.transform=facing==="user"?"scaleX(-1)":"";
+    await vid.play();camOk=true;
+  }catch(e){if(run!==camRun)return;$("#cmmsg").textContent=t("nocam")}
+  $("#cmsnap").disabled=false;
+}
+function view(done){
+  vid.hidden=done;$("#cmshot").hidden=!done;$("#cmlive").hidden=done;$("#cmdone").hidden=!done;
+  ["#cmf0","#cmf1","#cmflip"].forEach(i=>$(i).hidden=done);
+}
+function develop(c,x){
+  const w=c.width,h=c.height,d=x.getImageData(0,0,w,h),a=d.data;
+  for(let i=0;i<a.length;i+=4){
+    const l=.299*a[i]+.587*a[i+1]+.114*a[i+2],n=(Math.random()-.5)*18;
+    for(let k=0;k<3;k++){const v=l+(a[i+k]-l)*.88;a[i+k]=(v-128)*1.08+128+n+[8,4,0][k]}
+  }
+  x.putImageData(d,0,0);
+  const g=x.createRadialGradient(w/2,h/2,w*.4,w/2,h/2,Math.hypot(w,h)/2);
+  g.addColorStop(0,"rgba(20,10,5,0)");g.addColorStop(1,"rgba(20,10,5,.42)");x.fillStyle=g;x.fillRect(0,0,w,h);
+}
+function capture(src,sw,sh,mirror){
+  const pw=1053,ph=1415,p=document.createElement("canvas");p.width=pw;p.height=ph;
+  const x=p.getContext("2d"),s=Math.max(pw/sw,ph/sh),cw=pw/s,ch=ph/s;
+  if(mirror){x.translate(pw,0);x.scale(-1,1)}
+  x.drawImage(src,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,pw,ph);x.setTransform(1,0,0,1,0,0);
+  let out=p;
+  if(film){
+    develop(p,x);
+    out=document.createElement("canvas");out.width=1209;out.height=1920;
+    const o=out.getContext("2d");o.fillStyle="#eef0f0";o.fillRect(0,0,1209,1920);
+    o.drawImage(p,79,158);
+    o.strokeStyle="rgba(0,0,0,.35)";o.lineWidth=3;o.strokeRect(79,158,pw,ph);
+  }
+  out.toBlob(b=>{if(!b)return;shot=b;const im=$("#cmshot");if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(b);$("#cmmsg").textContent="";$("#cmup").disabled=false;view(true);stopCam()},"image/jpeg",.9);
+}
+$("#camb").onclick=()=>{show("#cm",true);view(false);startCam()};
+$("#cmx").onclick=()=>{stopCam();show("#cm",false)};
+$("#cmflip").onclick=()=>{facing=facing==="user"?"environment":"user";startCam()};
+const pickF=v=>{film=v;vid.classList.toggle("film",v);$("#cmf1").classList.toggle("sel",v);$("#cmf0").classList.toggle("sel",!v)};
+$("#cmf1").onclick=()=>pickF(true);$("#cmf0").onclick=()=>pickF(false);
+$("#cmsnap").onclick=()=>{
+  if(!camOk)return $("#cmfile").click();
+  if(vid.videoWidth)capture(vid,vid.videoWidth,vid.videoHeight,facing==="user");
+};
+$("#cmfile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const b=await createImageBitmap(f,{imageOrientation:"from-image"});capture(b,b.width,b.height,false);
+};
+$("#cmre").onclick=()=>{view(false);startCam()};
+$("#cmsave").onclick=async()=>{
+  const f=new File([shot],`kenangan-${Date.now()}.jpg`,{type:"image/jpeg"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
+  save(shot,f.name);
+};
+$("#cmup").onclick=async()=>{
+  const b=shot;$("#cmup").disabled=true;$("#cmmsg").textContent=t("up")+"…";
+  const ok=await post({action:"image",type:"image/jpeg",who:$("#name").value.trim(),note:"",data:await b64(b)});
+  if(ok){setTimeout(load,2500);setTimeout(load,8000)}
+  if(b!==shot)return;
+  $("#cmmsg").textContent=ok?t("done"):t("fail");$("#cmup").disabled=!!ok;
 };
 
 apply();load();setInterval(load,POLL_MS);
