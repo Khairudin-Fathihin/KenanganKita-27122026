@@ -144,7 +144,6 @@ textarea{min-height:68px;resize:vertical}
   <div class="pg"><i id="lvpg"></i></div>
   <div class="ctl">
     <button class="rb" id="lvp">‹</button><button class="rb" id="lvpl">❚❚</button><button class="rb" id="lvn">›</button>
-    <button class="btn" id="lvq" data-i="scan"></button>
   </div>
 </div>
 
@@ -275,7 +274,6 @@ $("#replay").onclick=()=>{show("#lv",true);lc=0;playLV(true)};
 $("#lvx").onclick=()=>{show("#lv",false);clearInterval(lt)};
 $("#lvpl").onclick=()=>playLV(!lplay);
 $("#lvp").onclick=()=>{setLV(lc-1);tickLV()};$("#lvn").onclick=()=>{setLV(lc+1);tickLV()};
-$("#lvq").onclick=()=>show("#qm",true);
 
 /* ---- QR ---- */
 function makeQR(){const u=$("#qrurl").value.trim();if(!u||typeof QRCode==="undefined")return;const b=$("#qrimg");b.textContent="";new QRCode(b,{text:u,width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}
