@@ -79,6 +79,7 @@ textarea{min-height:68px;resize:vertical}
 #cmsnap{width:74px;height:74px;border-radius:50%;background:#eee;border:5px solid #777;cursor:pointer}
 #cmsnap:disabled{opacity:.4}
 #cm [hidden]{display:none}
+#cmform{width:100%;max-width:420px}#cm input[type=text],#cm textarea{font-size:16px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -117,6 +118,7 @@ textarea{min-height:68px;resize:vertical}
 <div class="ov" id="cm">
   <div class="bar"><button class="cb" id="cmx">✕</button><div><button class="cb sel" id="cmf1">Polaroid</button> <button class="cb" id="cmf0" data-i="orig"></button></div><button class="cb" id="cmflip">⟲</button></div>
   <div id="cmstage"><video id="cmvid" class="film" playsinline muted autoplay></video><img id="cmshot" alt="" hidden></div>
+  <div id="cmform" hidden><input type="text" id="cmname" maxlength="40" data-p="name"><textarea id="cmnote" maxlength="200" rows="2" data-p="wish"></textarea></div>
   <p class="msg" id="cmmsg"></p>
   <div class="bar" id="cmlive" style="justify-content:center"><button id="cmsnap" aria-label="Snap"></button></div>
   <div class="bar" id="cmdone" hidden><button class="cb" id="cmre" data-i="retake"></button><button class="cb" id="cmsave" data-i="keep"></button><button class="cb sel" id="cmup" data-i="send"></button></div>
@@ -310,7 +312,7 @@ async function startCam(){
   $("#cmsnap").disabled=false;
 }
 function view(done){
-  vid.hidden=done;$("#cmshot").hidden=!done;$("#cmlive").hidden=done;$("#cmdone").hidden=!done;
+  vid.hidden=done;$("#cmshot").hidden=!done;$("#cmlive").hidden=done;$("#cmform").hidden=!done;if(done)$("#cmname").value=$("#name").value;$("#cmdone").hidden=!done;
   ["#cmf0","#cmf1","#cmflip"].forEach(i=>$(i).hidden=done);
 }
 function develop(c,x){
@@ -366,10 +368,11 @@ $("#cmsave").onclick=async()=>{
   save(shot,f.name);
 };
 $("#cmup").onclick=async()=>{
-  const b=shot;$("#cmup").disabled=true;$("#cmmsg").textContent=t("up")+"…";
-  const ok=await post({action:"image",type:"image/jpeg",who:$("#name").value.trim(),note:"",data:await b64(b)});
+  const b=shot;$("#name").value=$("#cmname").value;store.set("kd_name",$("#cmname").value.trim());$("#cmup").disabled=true;$("#cmmsg").textContent=t("up")+"…";
+  const ok=await post({action:"image",type:"image/jpeg",who:$("#cmname").value.trim(),note:$("#cmnote").value.trim(),data:await b64(b)});
   if(ok){setTimeout(load,2500);setTimeout(load,8000)}
   if(b!==shot)return;
+  if(ok)$("#cmnote").value="";
   $("#cmmsg").textContent=ok?t("done"):t("fail");$("#cmup").disabled=!!ok;
 };
 
